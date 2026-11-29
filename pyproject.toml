@@ -1,0 +1,13 @@
+[project]
+name = "desktop-sales-management"
+version = "0.1.0"
+description = "Ứng dụng desktop quản lý bán hàng cho cửa hàng nhỏ"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

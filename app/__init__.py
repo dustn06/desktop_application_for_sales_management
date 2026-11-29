@@ -1,0 +1,2 @@
+"""Desktop sales management application."""
+
