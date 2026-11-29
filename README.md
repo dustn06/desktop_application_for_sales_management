@@ -1,47 +1,47 @@
-# Desktop Sales Management (POS)
+# Gestion de ventes sur ordinateur (POS)
 
-Ứng dụng quản lý bán hàng desktop viết bằng **Python (Tkinter)**, **SQLite/SQL** và có **Rust (PyO3)** tùy chọn để xử lý phép tính tiền. Giao diện tiếng Việt, chạy offline, không cần dịch vụ ngoài.
+Application desktop de gestion commerciale développée avec **Python (Tkinter)**, **SQLite/SQL** et, facultativement, **Rust (PyO3)** pour les calculs financiers. L’interface est en français et l’application fonctionne hors ligne, sans service externe.
 
-## Tính năng hiện có
+## Fonctionnalités disponibles
 
-- Dashboard: doanh thu hôm nay, số đơn, cảnh báo tồn kho thấp.
-- Sản phẩm: xem/tìm theo tên, SKU hoặc mã vạch; thêm, sửa, xóa.
-- POS: thêm mặt hàng vào giỏ bằng cách nhấp đúp, chỉnh số lượng, áp dụng giảm giá, chọn khách hàng theo tên/số điện thoại và thanh toán.
-- Thanh toán được lưu trong một transaction SQL; tồn kho giảm cùng lúc với việc tạo đơn.
-- Đơn hàng và báo cáo doanh thu/lợi nhuận theo ngày.
-- Khách hàng: xem danh sách và thông tin liên hệ.
-- CSDL SQLite được tạo tự động tại `data/store.db`.
+- Tableau de bord : chiffre d’affaires du jour, nombre de commandes et alertes de stock faible.
+- Produits : recherche par nom, SKU ou code-barres, ajout, modification et désactivation.
+- POS : ajout des articles au panier par double-clic, modification des quantités, application d’une remise, sélection du client et paiement.
+- Les paiements sont enregistrés dans une transaction SQL ; le stock est décrémenté au moment de la création de la commande.
+- Commandes et rapports sur les ventes et les profits réalisés par jour.
+- Clients : consultation de la liste et des coordonnées.
+- Base SQLite créée automatiquement dans `data/store.db`.
 
-> Đây là bộ khung MVP. In hóa đơn vật lý, xuất Excel, quản lý ca làm, đăng nhập/phân quyền đầy đủ và báo cáo theo tháng/năm là các phần mở rộng tiếp theo. Không nên dùng dữ liệu mẫu hoặc ứng dụng này làm hệ thống kế toán/thuế chính thức nếu chưa kiểm thử và bổ sung quy trình sao lưu phù hợp.
+> Il s’agit d’un MVP. L’impression physique des factures, l’export Excel, la gestion des équipes, l’authentification complète avec rôles et les rapports mensuels ou annuels sont des fonctionnalités à ajouter ultérieurement. Cette application ne doit pas être utilisée comme logiciel comptable ou fiscal officiel avant des tests approfondis et la mise en place d’une sauvegarde adaptée.
 
-## Chạy ứng dụng
+## Exécution de l’application
 
-Yêu cầu Python 3.10 trở lên và Tkinter (thường có sẵn; một số bản Linux cần cài gói `python3-tk`).
+Python 3.10 ou supérieur est requis, ainsi que Tkinter (généralement installé avec Python). Certains systèmes Linux peuvent nécessiter le paquet `python3-tk`.
 
 ```bash
 python -m app
 ```
 
-Windows có thể chạy `python -m app` trong PowerShell hoặc Command Prompt.
+Sous Windows, cette commande peut être exécutée dans PowerShell ou dans l’Invite de commandes.
 
-## Rust tùy chọn
+## Extension Rust facultative
 
-Ứng dụng vẫn chạy bình thường nếu chưa cài phần mở rộng Rust; Python tự dùng phép tính dự phòng. Để biên dịch module PyO3 bằng maturin:
+L’application fonctionne sans extension Rust : Python utilise alors automatiquement son calcul de secours. Pour compiler le module PyO3 avec maturin :
 
 ```bash
 python -m pip install maturin
 maturin develop --manifest-path rust-core/Cargo.toml
 ```
 
-## Cấu trúc
+## Structure du projet
 
 ```text
-app/                    Giao diện desktop và lớp truy cập dữ liệu
-app/database/            Lược đồ SQL khởi tạo
-rust-core/               Phần mở rộng Rust/PyO3 không bắt buộc
- tests/                  Kiểm thử nghiệp vụ cơ bản
+app/                    Interface desktop et accès aux données
+app/database/           Schéma SQL initial
+rust-core/              Extension Rust/PyO3 facultative
+tests/                  Tests automatisés de base
 ```
 
-## Lưu ý dữ liệu
+## Sauvegarde des données
 
-Tạo bản sao lưu khi ứng dụng đã đóng bằng cách sao chép `data/store.db`. Trước khi triển khai cho nhiều máy/nhân viên, cần bổ sung xác thực an toàn, phân quyền thực sự, nhật ký kiểm toán và chiến lược đồng bộ/sao lưu.
+Lorsque l’application est fermée, effectuez une copie de sauvegarde du fichier `data/store.db`. Avant un déploiement sur plusieurs postes ou avec plusieurs employés, il faudra ajouter une authentification sécurisée, des autorisations réelles, un journal d’audit et une stratégie de sauvegarde fiable.
