@@ -1,51 +1,27 @@
-# Quản lý bán hàng trên máy tính (POS)
+# Desktop POS bán hàng
 
-Ứng dụng desktop quản lý bán hàng cho cửa hàng vừa và nhỏ, viết bằng **Python/Tkinter** và **SQLite**; tính toán hiệu năng có phần mở rộng Rust/PyO3 tùy chọn.
+Ứng dụng Python/Tkinter và SQLite có thêm các thư viện tích hợp Java, C++ cho quy trình mã QR thanh toán ngân hàng.
 
-## Tính năng
+## Mã vạch và thanh toán QR
 
-- Bán hàng POS, giỏ hàng, mã vạch/SKU, khách hàng và giảm giá.
-- Thanh toán chính xác bằng số nguyên VND, kiểm tra tiền thối và tồn kho trong transaction.
-- Gợi ý nhập hàng offline dựa trên tốc độ bán, ngưỡng tồn kho và số ngày dự báo.
-- Quản lý khách hàng, sản phẩm, lịch sử đơn hàng và báo cáo lợi nhuận gộp.
-- Barcode: chuẩn hóa mã quét, tra cứu chính xác và kiểm tra checksum EAN/UPC.
-- Hóa đơn HTML có thể lưu và in bằng trình duyệt/máy in hệ thống.
-- Nhập danh mục bằng CSV, xuất đơn hàng CSV/JSON và sao lưu SQLite nhất quán.
-- Mô-đun người dùng/cấm đăng nhập sẵn với hash PBKDF2, phân quyền ở bước tiếp theo.
-- Lược đồ mở rộng cho nhà cung cấp, đơn nhập hàng, thanh toán nhiều phương thức, khuyến mãi, hóa đơn và audit log.
+Máy quét mã vạch sản phẩm (thường là USB HID) nhập mã SKU/barcode vào giỏ hàng; mã đó dùng để nhận diện sản phẩm, không phải mã thanh toán. Khi chốt giỏ, `app.bank_payment.BankPaymentService.create_qr_payment()` tạo đơn chờ và URL ảnh VietQR gồm người nhận, số tiền VND và mã tham chiếu. Khách hàng dùng ứng dụng ngân hàng quét QR, kiểm tra người nhận/số tiền rồi tự xác nhận và nhập OTP/biometric trong app ngân hàng. POS không yêu cầu hoặc xử lý OTP.
 
-## Cấu trúc mã nguồn
+Đơn chỉ thành `paid` sau khi ngân hàng/acquirer gửi webhook đã xác thực hoặc nhân viên kiểm tra giao dịch vào tài khoản cửa hàng và gọi `confirm_after_bank_verification()`. Không xác nhận dựa trên ảnh chụp hoặc màn hình do khách hàng đưa ra.
 
-```text
-app/
-  ai_assistant.py       Gợi ý tồn kho offline có thể giải thích
-  auth.py               Mã hóa và xác thực mật khẩu
-  barcode_service.py    Chuẩn hóa và kiểm tra mã vạch
-  billing.py            Tính tiền VND bằng số nguyên
-  database.py           Truy cập SQLite và nghiệp vụ checkout
-  import_export.py      Nhập CSV / xuất JSON
-  invoice.py            Tạo hóa đơn HTML
-  ui.py                 Giao diện Tkinter
-  database/
-    001_initial.sql
-    002_extended.sql
-rust-core/
-  src/lib.rs
- tests/
-```
+Xem cấu hình, riêng tư dữ liệu và hướng dẫn tại [`PAYMENTS.md`](PAYMENTS.md). Cần cấu hình chính xác BIN, tài khoản và tên chủ cửa hàng; không commit dữ liệu đó vào repo. Tạo ảnh QR qua `img.vietqr.io` cần internet và gửi thông tin tài khoản, số tiền, mã đơn cho dịch vụ ảnh.
 
-## Chạy
+## Modules
 
-```bash
+- `app/`: ứng dụng Python desktop và dịch vụ SQLite.
+- `java-payment/`: Java 17 helper tạo VietQR image URL.
+- `cpp-payment/`: C++17 helper và command line tạo VietQR image URL.
+- `tests/`: kiểm thử unit/integration SQLite.
+
+## Chạy kiểm thử
+
+```sh
 python -m pip install -e ".[dev]"
-python -m app
 python -m pytest
 ```
 
-## Kết nối máy quét mã vạch
-
-Máy quét USB trong chế độ HID hoạt động như bàn phím: đặt con trỏ vào ô tìm kiếm POS, quét mã và nhấn Enter nếu máy quét được cấu hình gửi suffix Enter. Bản ứng dụng tra cứu barcode/SKU theo chuỗi hoàn toàn, không gửi dữ liệu ra dịch vụ ngoài.
-
-## Lưu ý
-
-Ứng dụng offline là MVP. Trước triển khai thực tế cần thêm đăng nhập UI, phân quyền, in hóa đơn, hoàn hàng, đồng bộ nhiều máy, quy trình khóa hóa đơn và sao lưu được kiểm thử định kỳ.
+Java/C++ helpers là tùy chọn. Hướng dẫn build nằm trong `PAYMENTS.md`.
