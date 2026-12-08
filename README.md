@@ -1,27 +1,22 @@
 # Desktop POS bán hàng
 
-Ứng dụng Python/Tkinter và SQLite có thêm các thư viện tích hợp Java, C++ cho quy trình mã QR thanh toán ngân hàng.
+Ứng dụng quản lý bán hàng desktop với Python/Tkinter, SQLite, SQL, Java, Rust và C++. Các ngôn ngữ có vai trò riêng; xem [`LANGUAGES.md`](LANGUAGES.md) để biết kiến trúc và lệnh build.
 
-## Mã vạch và thanh toán QR
+## Tính năng
 
-Máy quét mã vạch sản phẩm (thường là USB HID) nhập mã SKU/barcode vào giỏ hàng; mã đó dùng để nhận diện sản phẩm, không phải mã thanh toán. Khi chốt giỏ, `app.bank_payment.BankPaymentService.create_qr_payment()` tạo đơn chờ và URL ảnh VietQR gồm người nhận, số tiền VND và mã tham chiếu. Khách hàng dùng ứng dụng ngân hàng quét QR, kiểm tra người nhận/số tiền rồi tự xác nhận và nhập OTP/biometric trong app ngân hàng. POS không yêu cầu hoặc xử lý OTP.
+- POS, quét barcode, quản lý sản phẩm/kho và đơn hàng.
+- Thanh toán VND số nguyên, mã QR VietQR theo đúng người nhận/số tiền và quy trình xác minh giao dịch.
+- SQL migrations cho bán hàng, thanh toán, trả hàng, ca thu ngân và báo cáo.
+- Java/Rust/C++ libraries cho các nghiệp vụ thanh toán hoặc tính toán cần thiết.
 
-Đơn chỉ thành `paid` sau khi ngân hàng/acquirer gửi webhook đã xác thực hoặc nhân viên kiểm tra giao dịch vào tài khoản cửa hàng và gọi `confirm_after_bank_verification()`. Không xác nhận dựa trên ảnh chụp hoặc màn hình do khách hàng đưa ra.
-
-Xem cấu hình, riêng tư dữ liệu và hướng dẫn tại [`PAYMENTS.md`](PAYMENTS.md). Cần cấu hình chính xác BIN, tài khoản và tên chủ cửa hàng; không commit dữ liệu đó vào repo. Tạo ảnh QR qua `img.vietqr.io` cần internet và gửi thông tin tài khoản, số tiền, mã đơn cho dịch vụ ảnh.
-
-## Modules
-
-- `app/`: ứng dụng Python desktop và dịch vụ SQLite.
-- `java-payment/`: Java 17 helper tạo VietQR image URL.
-- `cpp-payment/`: C++17 helper và command line tạo VietQR image URL.
-- `tests/`: kiểm thử unit/integration SQLite.
-
-## Chạy kiểm thử
+## Kiểm thử
 
 ```sh
 python -m pip install -e ".[dev]"
 python -m pytest
+cargo test --manifest-path rust-core/Cargo.toml
+(cd java-payment && mvn test)
+cmake -S cpp-payment -B build && cmake --build build && ctest --test-dir build
 ```
 
-Java/C++ helpers là tùy chọn. Hướng dẫn build nằm trong `PAYMENTS.md`.
+Quy trình QR và lưu ý xác minh được giải thích trong [`PAYMENTS.md`](PAYMENTS.md). Không commit số tài khoản ngân hàng, khóa API hay bí mật webhook vào repository.
