@@ -2,6 +2,8 @@
 
 Ứng dụng quản lý bán hàng desktop với Python/Tkinter, SQLite, SQL, Java, Rust và C++. Các ngôn ngữ có vai trò riêng; xem [`LANGUAGES.md`](LANGUAGES.md) để biết kiến trúc và lệnh build.
 
+Rust core hiện bổ sung tính tổng dòng hàng có kiểm tra overflow, chiết khấu theo basis point, tiền thối, gợi ý nhập hàng theo tốc độ bán và chuẩn hóa/kiểm checksum mã vạch. Xem [`rust-core/README.md`](rust-core/README.md).
+
 ## Tính năng
 
 - POS, quét barcode, quản lý sản phẩm/kho và đơn hàng.
